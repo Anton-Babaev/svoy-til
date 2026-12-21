@@ -1,13 +1,14 @@
 from django.shortcuts import render, get_object_or_404
+from django.http import HttpResponse
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.utils import timezone
 from django.views.decorators.cache import cache_page
 import logging
-from urllib.parse import urlencode
+from urllib.parse import urlencode, quote
 
-from main.models import News, Project, SupportMeasure, Event, TeamMember
-from main.regions import FEDERAL_DISTRICTS, CATEGORY_CHOICES
+from main.models import News, Project, SupportMeasure, SupportReference, Event, TeamMember
+from main.regions import FEDERAL_DISTRICTS, CATEGORY_CHOICES, get_region_name
 
 logger = logging.getLogger(__name__)
 
@@ -122,6 +123,12 @@ def support_measures_list(request):
         filter_params['category'] = category
     filter_qs = urlencode(filter_params)
 
+    # Полный справочник выбранного региона (показывается баннером и на детальной странице).
+    selected_region_name = get_region_name(region) if region else ''
+    region_reference = None
+    if region and region != 'federal':
+        region_reference = SupportReference.objects.filter(region=region).first()
+
     context = {
         'measures': measures,
         'federal_districts': FEDERAL_DISTRICTS,
@@ -131,6 +138,8 @@ def support_measures_list(request):
         'selected_category': category,
         'total': total,
         'filter_qs': filter_qs,
+        'selected_region_name': selected_region_name,
+        'region_reference': region_reference,
     }
     return render(request, 'main/support_measures.html', context)
 
@@ -185,8 +194,64 @@ def support_measure_detail(request, measure_id):
     # Другие меры поддержки для блока "Другие меры поддержки"
     other_measures = SupportMeasure.objects.exclude(id=measure_id).prefetch_related('content_images')[:3]
 
+    # Регион: собственный у меры, либо переданный из отфильтрованного списка
+    # (например, федеральная мера, открытая после выбора региона на карте).
+    context_region = request.GET.get('region', '').strip()
+    context_region_name = ''
+    if context_region and context_region != 'federal':
+        context_region_name = get_region_name(context_region)
+
+    reference_region = measure.region
+    if not reference_region and context_region_name:
+        reference_region = context_region
+
+    if reference_region:
+        reference = SupportReference.objects.filter(region=reference_region).first()
+        reference_label = get_region_name(reference_region) or ''
+    else:
+        reference = SupportReference.objects.filter(region='').first()
+        reference_label = 'Федеральные меры'
+
     context = {
         'measure': measure,
         'other_measures': other_measures,
+        'reference': reference,
+        'reference_slug': reference_region or 'federal',
+        'reference_label': reference_label,
+        'reference_is_federal': not reference_region,
+        'context_region_name': context_region_name,
     }
     return render(request, 'main/support_measure_detail.html', context)
+
+
+def _get_support_reference(region_code):
+    """Справочник региона; код 'federal' — федеральный (region='')."""
+    if region_code == 'federal':
+        region_code = ''
+    return get_object_or_404(SupportReference, region=region_code)
+
+
+def support_reference(request, region_code):
+    """Полный справочник мер поддержки региона, отрендеренный на странице."""
+    reference = _get_support_reference(region_code)
+    context = {
+        'reference': reference,
+        'reference_slug': reference.url_code,
+        'reference_label': reference.region_name,
+    }
+    return render(request, 'main/support_reference.html', context)
+
+
+def support_reference_download(request, region_code):
+    """Скачивание исходного Markdown-файла справочника (как отдельный файл)."""
+    reference = _get_support_reference(region_code)
+    if reference.region:
+        filename = f'Меры поддержки — {reference.region_name}.md'
+    else:
+        filename = 'Федеральные меры поддержки.md'
+    response = HttpResponse(reference.content, content_type='text/markdown; charset=utf-8')
+    response['Content-Disposition'] = (
+        'attachment; filename="support-measures-%s.md"; filename*=UTF-8\'\'%s'
+        % (reference.url_code, quote(filename))
+    )
+    return response

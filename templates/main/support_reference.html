@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load markdown_extras %}
+
+{% block title %}{{ reference.title }} - Свой Тыл{% endblock %}
+
+{% block extra_css %}
+<style>
+    .support-reference-card {
+        border: 0;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(26, 26, 46, .08);
+    }
+    .support-reference-content {
+        font-size: 16px;
+        line-height: 1.75;
+        color: #2b3040;
+        overflow-wrap: anywhere;
+    }
+    .support-reference-content h1 {
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 14px;
+        color: #1a1a2e;
+    }
+    .support-reference-content h2 {
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-top: 32px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e5e8f2;
+        color: #1a1a2e;
+    }
+    .support-reference-content h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-top: 22px;
+        margin-bottom: 8px;
+    }
+    .support-reference-content ul,
+    .support-reference-content ol { padding-left: 22px; }
+    .support-reference-content li { margin-bottom: 9px; }
+    .support-reference-content p { margin-bottom: 14px; }
+    .support-reference-content a {
+        color: #4b5fd6;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+    .support-reference-content blockquote {
+        border-left: 4px solid #667eea;
+        background: #f5f7fc;
+        padding: 10px 16px;
+        margin: 16px 0;
+        color: #56607a;
+        font-size: 14px;
+        border-radius: 0 8px 8px 0;
+    }
+    .support-reference-content blockquote p { margin-bottom: 4px; }
+    .support-reference-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    @media (max-width: 768px) {
+        .support-reference-content { font-size: 15px; line-height: 1.65; }
+        .support-reference-content h2 { font-size: 19px; margin-top: 24px; }
+        .support-reference-actions .btn { flex: 1 1 auto; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-4 my-lg-5">
+    <nav aria-label="Хлебные крошки">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'support_measures' %}">Меры поддержки</a></li>
+            {% if reference.region %}
+                <li class="breadcrumb-item"><a href="{% url 'support_measures' %}?region={{ reference.region }}#measures-list">{{ reference_label }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Справочник</li>
+            {% else %}
+                <li class="breadcrumb-item active" aria-current="page">Федеральные меры</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <div class="text-uppercase small fw-semibold text-muted mb-1">Полный справочник</div>
+            <h1 class="h2 fw-bold mb-1">{{ reference_label }}</h1>
+            <div class="text-muted small">Исходный файл справочника в формате Markdown</div>
+        </div>
+        <div class="support-reference-actions">
+            {% if reference.region %}
+                <a class="btn btn-outline-secondary" href="{% url 'support_measures' %}?region={{ reference.region }}#measures-list">&larr; К мерам региона</a>
+            {% else %}
+                <a class="btn btn-outline-secondary" href="{% url 'support_measures' %}?region=federal#measures-list">&larr; Федеральные меры</a>
+            {% endif %}
+            <a class="btn btn-primary" href="{% url 'support_reference_download' reference_slug %}"><i class="bi bi-download"></i> Скачать файл (.md)</a>
+        </div>
+    </div>
+
+    <div class="card support-reference-card">
+        <div class="card-body p-3 p-md-4 p-lg-5">
+            <div class="support-reference-content">
+                {{ reference.content|markdown }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

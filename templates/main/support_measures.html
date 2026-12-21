@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load markdown_extras %}
 
 {% block title %}Меры поддержки - Свой Тыл{% endblock %}
 
@@ -104,22 +105,283 @@
         border-color: #667eea;
         color: #fff;
     }
+
+    /* Интерактивная карта России: 89 субъектов */
+    .map-wrap {
+        position: relative;
+        max-width: 1320px;
+        margin: 0 auto 30px;
+        border-radius: 20px;
+        overflow: hidden;
+        background:
+            radial-gradient(1000px 520px at 58% 46%, #142a4a 0%, rgba(14, 26, 46, 0) 70%),
+            linear-gradient(140deg, #0a1424 0%, #0c1a2f 55%, #101c33 100%);
+        box-shadow: 0 18px 44px rgba(4, 10, 22, .38);
+        isolation: isolate;
+        color: #dbe8fb;
+        font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+    }
+    .map-stage {
+        position: relative;
+        width: 100%;
+        height: 640px;
+    }
+    .russia-map-svg {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 100%;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    #russia-map-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    .map-bg { fill: transparent; pointer-events: all; }
+
+    .map-layer-districts { pointer-events: none; }
+    .district-outline {
+        fill: none;
+        stroke: #4a7fb8;
+        stroke-width: 1.6;
+        stroke-opacity: .55;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+    .subject {
+        stroke: rgba(122, 176, 228, .32);
+        stroke-width: .8;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+        cursor: pointer;
+        outline: none;
+        transition: filter .2s ease;
+    }
+    .subject:hover,
+    .subject.is-hover {
+        stroke: #cfefff;
+        stroke-width: 1.8;
+        filter: drop-shadow(0 0 4px rgba(120, 210, 255, .55));
+    }
+    .subject:focus-visible {
+        stroke: #ffffff;
+        stroke-width: 2.2;
+    }
+    .map-layer-branches,
+    .map-layer-labels,
+    .map-layer-core { pointer-events: none; }
+    .branch-dot {
+        fill: #6fa8d8;
+        stroke: #07101f;
+        stroke-width: .9;
+    }
+    .branch-dot.is-main { fill: #d9f4ff; }
+    .moscow-core {
+        fill: #ffe066;
+        filter: drop-shadow(0 0 7px rgba(255, 224, 102, .95));
+    }
+    .moscow-halo {
+        fill: rgba(255, 224, 102, .16);
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: moscowPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes moscowPulse {
+        0%, 100% { transform: scale(.72); opacity: .5; }
+        50% { transform: scale(1.4); opacity: .9; }
+    }
+    .map-label {
+        font-weight: 700;
+        font-size: 15px;
+        fill: #eaf4ff;
+        paint-order: stroke;
+        stroke: rgba(6, 14, 28, .9);
+        stroke-width: .4em;
+        stroke-linejoin: round;
+        letter-spacing: .02em;
+    }
+
+    .map-title {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 5;
+        max-width: min(600px, 72%);
+        padding: 26px 56px 28px 28px;
+        pointer-events: none;
+        background: linear-gradient(100deg,
+            rgba(10, 20, 36, .97) 0%,
+            rgba(10, 20, 36, .88) 62%,
+            rgba(10, 20, 36, 0) 100%);
+        border-radius: 0 0 44px 0;
+    }
+    .map-title h1 {
+        color: #f2f8ff;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        margin: 0 0 6px;
+    }
+    .map-title p {
+        color: #9fb2d0;
+        font-size: 15px;
+        line-height: 1.4;
+        margin: 0;
+        max-width: 500px;
+    }
+
+    .map-hint {
+        position: absolute;
+        left: 24px;
+        bottom: 16px;
+        z-index: 4;
+        pointer-events: none;
+        max-width: calc(100% - 48px);
+        padding: 6px 12px;
+        border: 1px solid rgba(130, 180, 230, .18);
+        border-radius: 999px;
+        background: rgba(10, 22, 40, .6);
+        color: #9fb2d0;
+        font-size: 12px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .map-status {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        color: #9fb2d0;
+        font-size: 15px;
+        text-align: center;
+        pointer-events: none;
+    }
+    .map-status.is-hidden { display: none; }
+
+    .map-tooltip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 7;
+        transform: translate(-50%, calc(-100% - 12px));
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 170px;
+        max-width: 300px;
+        padding: 10px 13px;
+        border: 1px solid rgba(130, 180, 230, .22);
+        border-radius: 12px;
+        background: rgba(10, 20, 36, .96);
+        color: #eaf4ff;
+        font-size: 13px;
+        line-height: 1.3;
+        box-shadow: 0 12px 30px rgba(2, 8, 18, .55);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .16s ease, visibility 0s linear .16s;
+    }
+    .map-tooltip.is-visible {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .16s ease, visibility 0s linear 0s;
+    }
+    .map-tooltip__name { font-size: 14px; font-weight: 700; color: #ffffff; }
+    .map-tooltip__hint {
+        margin-top: 3px;
+        padding-top: 5px;
+        border-top: 1px solid rgba(130, 180, 230, .16);
+        font-size: 11px;
+        color: #8ea6c6;
+    }
+
+    @media (max-width: 992px) {
+        .map-stage { height: 520px; }
+        .map-title { max-width: min(540px, 84%); padding: 22px 40px 22px 22px; }
+        .map-title h1 { font-size: 30px; }
+        .map-title p { font-size: 14px; max-width: 440px; }
+    }
+    @media (max-width: 768px) {
+        .map-stage { height: 380px; }
+        .map-title { max-width: 92%; padding: 18px 32px 18px 18px; border-radius: 0 0 30px 0; }
+        .map-title h1 { font-size: 25px; }
+        .map-title p { font-size: 13px; max-width: 360px; }
+        .map-hint { display: none; }
+    }
+    @media (max-width: 480px) {
+        .map-stage { height: 360px; }
+        .map-title { max-width: 100%; padding: 14px 16px 14px 14px; border-radius: 0 0 24px 0; }
+        .map-title h1 { font-size: 22px; margin-bottom: 2px; }
+        .map-title p { font-size: 12px; line-height: 1.35; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .subject { transition: none; }
+        .moscow-halo { animation: none; }
+    }
+
+    /* Справочник региона в списке мер */
+    .region-reference-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 20px;
+        border-radius: 14px;
+        background: #f4f6fd;
+        border: 1px solid #e3e8fb;
+    }
+    .region-reference-banner__title { font-weight: 600; }
+    .region-reference-banner__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    #measures-list.is-loading { opacity: .55; transition: opacity .12s ease; }
+
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="support-header">
-    <div class="container">
-        <h1 class="display-4 fw-bold">Меры поддержки</h1>
-        <p class="lead">Агрегатор мер поддержки для ветеранов СВО и их семей по всем регионам России</p>
+<div class="map-wrap">
+    <div class="map-stage" id="russia-map"
+         data-subjects-url="{% static 'data/russia-subjects.geojson' %}"
+         data-districts-url="{% static 'data/russia-districts.geojson' %}"
+         data-branches-url="{% static 'data/russia-branches.json' %}"
+         data-support-url="{% url 'support_measures' %}"
+         aria-busy="true">
+        <div class="map-title">
+            <h1>Меры поддержки</h1>
+            <p>Агрегатор мер поддержки для ветеранов СВО по всем регионам России</p>
+        </div>
+        <div class="map-status" id="russia-map-status">Загрузка карты…</div>
     </div>
+    <div class="map-hint" id="russia-map-hint">Наведите на регион · клик — меры поддержки</div>
+    <div class="map-tooltip" id="russia-map-tooltip" role="tooltip"></div>
 </div>
 
-<div class="container mb-5">
+<!-- d3-geo@3 собирается как UMD-модуль и использует d3.range/d3.merge из d3-array,
+     поэтому d3-array подключается первым. Оба файла разрешены CSP (cdn.jsdelivr.net). -->
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js"></script>
+<script src="{% static 'js/russia-map.js' %}"></script>
+
+<div id="support-filter-live" class="visually-hidden" aria-live="polite"></div>
+
+<div class="container mb-5" id="measures-list">
     <!-- Поиск и фильтры -->
     <div class="card filter-panel mb-4">
         <div class="card-body p-4">
-            <form method="get" action="{% url 'support_measures' %}" class="row g-3">
+            <form method="get" action="{% url 'support_measures' %}#measures-list" class="row g-3" id="support-filter-form">
                 <div class="col-lg-6">
                     <label class="form-label fw-semibold">Поиск</label>
                     <div class="input-group">
@@ -148,21 +410,36 @@
 
             <div class="mt-3">
                 <span class="text-muted me-2">Категория:</span>
-                <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if selected_region %}region={{ selected_region }}&{% endif %}" class="category-chip {% if not selected_category %}active{% endif %}">Все</a>
+                <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if selected_region %}region={{ selected_region }}&{% endif %}#measures-list" class="category-chip {% if not selected_category %}active{% endif %}">Все</a>
                 {% for code, name in categories %}
-                    <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if selected_region %}region={{ selected_region }}&{% endif %}category={{ code }}" class="category-chip {% if selected_category == code %}active{% endif %}">{{ name }}</a>
+                    <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if selected_region %}region={{ selected_region }}&{% endif %}category={{ code }}#measures-list" class="category-chip {% if selected_category == code %}active{% endif %}">{{ name }}</a>
                 {% endfor %}
             </div>
         </div>
     </div>
 
-    <p class="text-muted mb-3">Найдено мер поддержки: <strong>{{ total }}</strong></p>
+    {% if region_reference %}
+    <div class="region-reference-banner mb-4">
+        <div>
+            <div class="region-reference-banner__title">
+                <i class="bi bi-journal-text"></i> Полный справочник мер поддержки — {{ selected_region_name }}
+            </div>
+            <div class="small text-muted">Все меры региона одним документом: выплаты, льготы, фонд, бизнес, обучение и источники.</div>
+        </div>
+        <div class="region-reference-banner__actions">
+            <a class="btn btn-primary btn-sm" href="{% url 'support_reference' region_reference.url_code %}">Открыть справочник</a>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'support_reference_download' region_reference.url_code %}"><i class="bi bi-download"></i> Скачать .md</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <p class="text-muted mb-3" aria-live="polite">Найдено мер поддержки: <strong>{{ total }}</strong></p>
 
     {% if measures %}
     <div class="row">
         {% for measure in measures %}
             <div class="col-md-6 col-lg-4 mb-4">
-                <div class="card measure-card h-100" data-url="{% url 'support_measure_detail' measure.id %}">
+                <div class="card measure-card h-100" data-url="{% url 'support_measure_detail' measure.id %}{% if selected_region and selected_region != 'federal' %}?region={{ selected_region }}{% endif %}">
                     {% if measure.image %}
                         <img src="{{ measure.image.url }}" class="card-img-top" alt="{{ measure.title }}">
                     {% endif %}
@@ -174,7 +451,7 @@
                             <span class="badge-region">{% if measure.is_federal %}Федеральный уровень{% else %}{{ measure.region_name }}{% endif %}</span>
                         </div>
                         <h5 class="card-title">{{ measure.title }}</h5>
-                        <p class="card-text text-muted flex-grow-1">{{ measure.description|truncatewords:20 }}</p>
+                        <p class="card-text text-muted flex-grow-1">{{ measure.description|markdown|striptags|truncatewords:20 }}</p>
                         <span class="read-more">Подробнее <i class="bi bi-arrow-right"></i></span>
                     </div>
                 </div>
@@ -194,7 +471,7 @@
             <ul class="pagination justify-content-center">
                 {% if measures.has_previous %}
                     <li class="page-item">
-                        <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ measures.previous_page_number }}">&laquo; Назад</a>
+                        <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ measures.previous_page_number }}#measures-list">&laquo; Назад</a>
                     </li>
                 {% endif %}
 
@@ -203,14 +480,14 @@
                         <li class="page-item active"><span class="page-link">{{ num }}</span></li>
                     {% else %}
                         <li class="page-item">
-                            <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ num }}">{{ num }}</a>
+                            <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ num }}#measures-list">{{ num }}</a>
                         </li>
                     {% endif %}
                 {% endfor %}
 
                 {% if measures.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ measures.next_page_number }}">Вперёд &raquo;</a>
+                        <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ measures.next_page_number }}#measures-list">Вперёд &raquo;</a>
                     </li>
                 {% endif %}
             </ul>
@@ -219,18 +496,146 @@
 </div>
 
 <script nonce="{{ request.csp_nonce }}">
-    document.querySelectorAll('.measure-card').forEach(card => {
-        card.addEventListener('click', function() {
-            window.location.href = this.dataset.url;
-        });
-        card.style.cursor = 'pointer';
-    });
+    (function () {
+        'use strict';
 
-    var regionSelect = document.querySelector('select[name="region"]');
-    if (regionSelect) {
-        regionSelect.addEventListener('change', function() {
-            this.form.submit();
+        var list = document.getElementById('measures-list');
+        if (!list) return;
+
+        var liveRegion = document.getElementById('support-filter-live');
+        var controller = null;
+
+        function buildUrl(href) {
+            var url = new URL(href, window.location.href);
+            url.hash = 'measures-list';
+            return url;
+        }
+
+        function isSamePage(href) {
+            try {
+                var url = new URL(href, window.location.href);
+                return url.origin === window.location.origin &&
+                    url.pathname === window.location.pathname;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function rememberFocus() {
+            var active = document.activeElement;
+            if (!active || !list.contains(active) || !active.matches) return null;
+            if (active.matches('a.category-chip')) return '.category-chip.active';
+            if (active.matches('select[name="region"]')) return 'select[name="region"]';
+            if (active.matches('input[name="q"]')) return 'input[name="q"]';
+            if (active.matches('button[type="submit"]')) return 'button[type="submit"]';
+            if (active.matches('a.page-link')) return '.pagination .page-item.active .page-link';
+            return null;
+        }
+
+        function restoreFocus(selector) {
+            if (!selector) return;
+            var el = list.querySelector(selector);
+            if (!el) return;
+            try { el.focus({ preventScroll: true }); } catch (e) { /* старые браузеры */ }
+        }
+
+        function loadList(href, pushHistory) {
+            var url = buildUrl(href);
+            var focusSelector = rememberFocus();
+            var savedScroll = window.scrollY;
+            if (controller) controller.abort();
+            controller = ('AbortController' in window) ? new AbortController() : null;
+            list.classList.add('is-loading');
+            list.setAttribute('aria-busy', 'true');
+
+            fetch(url.pathname + url.search, {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: controller ? controller.signal : undefined
+            }).then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.text();
+            }).then(function (html) {
+                var parsed = new DOMParser().parseFromString(html, 'text/html');
+                var next = parsed.getElementById('measures-list');
+                if (!next) throw new Error('measures-list not found');
+
+                list.innerHTML = next.innerHTML;
+                if (pushHistory !== false) {
+                    history.pushState({ supportFilter: true }, '', url.pathname + url.search + url.hash);
+                }
+                if (parsed.title) document.title = parsed.title;
+
+                // Остаёмся на том же месте страницы: возвращаем сохранённую позицию прокрутки
+                window.scrollTo(0, savedScroll);
+                restoreFocus(focusSelector);
+                list.classList.remove('is-loading');
+                list.setAttribute('aria-busy', 'false');
+
+                if (liveRegion) {
+                    var countEl = next.querySelector('p strong');
+                    liveRegion.textContent = 'Список обновлён. ' +
+                        (countEl ? ('Найдено мер поддержки: ' + countEl.textContent) : '');
+                }
+            }).catch(function (error) {
+                if (error && error.name === 'AbortError') return;
+                list.classList.remove('is-loading');
+                list.setAttribute('aria-busy', 'false');
+                // Запасной вариант — обычная перезагрузка на нужный URL с якорем.
+                window.location.href = url.href;
+            });
+        }
+
+        document.addEventListener('click', function (event) {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            var card = event.target.closest ? event.target.closest('.measure-card') : null;
+            if (card) {
+                if (!event.target.closest('a, button') && card.dataset.url) {
+                    window.location.href = card.dataset.url;
+                }
+                return;
+            }
+
+            var link = event.target.closest ? event.target.closest('#measures-list a[href]') : null;
+            if (!link || !isSamePage(link.href)) return;
+            var url = new URL(link.href, window.location.href);
+            if (url.hash && url.hash !== '#measures-list') return;
+            event.preventDefault();
+            loadList(link.href);
         });
-    }
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (!form || form.id !== 'support-filter-form') return;
+            event.preventDefault();
+            var params = new URLSearchParams();
+            new FormData(form).forEach(function (value, key) {
+                if (value !== '') params.append(key, value);
+            });
+            var url = new URL(window.location.href);
+            url.search = params.toString();
+            url.hash = '';
+            loadList(url.href);
+        });
+
+        document.addEventListener('change', function (event) {
+            var target = event.target;
+            if (target && target.matches && target.matches('#measures-list select[name="region"]')) {
+                if (target.form) {
+                    if (typeof target.form.requestSubmit === 'function') {
+                        target.form.requestSubmit();
+                    } else {
+                        target.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                    }
+                }
+            }
+        });
+
+        window.addEventListener('popstate', function () {
+            loadList(window.location.href, false);
+        });
+    })();
 </script>
 {% endblock %}

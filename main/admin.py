@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericTabularInline
 from django.contrib import messages
 from django.db import transaction
-from .models import News, SupportMeasure, Project, Event, EventRegistration, ContentImage, TeamMember
+from .models import News, SupportMeasure, SupportReference, Project, Event, EventRegistration, ContentImage, TeamMember
 from django.utils.html import format_html
 
 
@@ -65,6 +65,13 @@ class SupportMeasureAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
         }),
     )
+
+
+@admin.register(SupportReference)
+class SupportReferenceAdmin(admin.ModelAdmin):
+    list_display = ['title', 'region', 'updated_at']
+    search_fields = ['title', 'region']
+    readonly_fields = ['updated_at']
 
 
 @admin.register(Project)

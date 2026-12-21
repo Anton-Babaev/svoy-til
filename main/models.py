@@ -143,6 +143,34 @@ class SupportMeasure(models.Model):
         return get_category_name(self.category)
 
 
+class SupportReference(models.Model):
+    """Полный справочник мер поддержки региона (исходный Markdown)."""
+    region = models.CharField(
+        max_length=64, unique=True, blank=True,
+        verbose_name='Регион',
+        help_text='Пусто = федеральный справочник'
+    )
+    title = models.CharField(max_length=255, verbose_name='Заголовок')
+    content = models.TextField(verbose_name='Текст справочника (Markdown)')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Обновлено')
+
+    class Meta:
+        verbose_name = 'Справочник мер поддержки региона'
+        verbose_name_plural = 'Справочники мер поддержки регионов'
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def region_name(self):
+        return get_region_name(self.region) or 'Федеральные меры'
+
+    @property
+    def url_code(self):
+        """Код для URL: пустой регион (федеральный) — 'federal'."""
+        return self.region or 'federal'
+
+
 class Project(models.Model):
     """Проекты ассоциации"""
     title = models.CharField(max_length=200, verbose_name='Название проекта')
