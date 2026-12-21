@@ -6,6 +6,9 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
 from django.template.loader import render_to_string
+from django.contrib.auth.tokens import default_token_generator
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
 from .models import Member
 
 
@@ -130,25 +133,32 @@ class MemberAdmin(admin.ModelAdmin):
                     return
                 obj.user = user
             else:
-                password = get_random_string(12)
+                # Создаем пользователя с временным паролем
+                temp_password = get_random_string(12)
                 user = User.objects.create_user(
                     username=obj.email,
                     email=obj.email,
-                    password=password
+                    password=temp_password
                 )
                 obj.user = user
-                # Отправляем пароль на email (безопасно, не в логах)
+                
+                # Генерируем ссылку для сброса пароля
+                uid = urlsafe_base64_encode(force_bytes(user.pk))
+                token = default_token_generator.make_token(user)
+                reset_url = f"https://svoy-til.ru/accounts/reset/{uid}/{token}/"
+                
+                # Отправляем ссылку для сброса пароля (безопасно!)
                 try:
                     send_mail(
                         'Доступ в личный кабинет',
-                        f'Ваш пароль для входа: {password}\nРекомендуем сменить его после первого входа.',
+                        f'Здравствуйте!\n\nДля вас создан личный кабинет в ассоциации "Свой Тыл".\n\nДля установки пароля перейдите по ссылке:\n{reset_url}\n\nСсылка действительна в течение 24 часов.\n\nС уважением,\nАдминистрация ассоциации "Свой Тыл"',
                         settings.DEFAULT_FROM_EMAIL,
                         [obj.email],
                         fail_silently=False,
                     )
-                    messages.success(request, f'Создан пользователь {obj.email}. Пароль отправлен на email.')
+                    messages.success(request, f'Создан пользователь {obj.email}. Ссылка для установки пароля отправлена на email.')
                 except Exception as e:
-                    messages.warning(request, f'Создан пользователь {obj.email}, но не удалось отправить пароль по email.')
+                    messages.warning(request, f'Создан пользователь {obj.email}, но не удалось отправить письмо. Временный пароль: {temp_password} (сообщите пользователю лично)')
         
         super().save_model(request, obj, form, change)
         

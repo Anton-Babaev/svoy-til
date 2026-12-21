@@ -5,73 +5,127 @@
 
 {% block extra_css %}
 <style>
-    .measure-detail-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+    .event-header {
+        background: #b3d9ff url('{% static "images/header-bg-desktop.jpg" %}') center/cover no-repeat;
+        color: #333;
         padding: 60px 0;
         margin-bottom: 40px;
     }
     
-    .measure-content {
+    .news-detail-header h1 {
+        color: #1a1a2e;
+    }
+    
+    .news-content {
         font-size: 18px;
         line-height: 1.8;
         color: #333;
     }
     
-    .measure-content p {
+    .news-content p {
         margin-bottom: 20px;
     }
     
-    .measure-meta {
+    .news-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    
+    .news-meta {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .sidebar-card {
         background: #f8f9fa;
         border-radius: 15px;
         padding: 20px;
         margin-bottom: 30px;
     }
     
-    .measure-meta-item {
-        padding: 10px 0;
-        border-bottom: 1px solid #e0e0e0;
-        display: flex;
-        align-items: center;
+    .sidebar-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #667eea;
     }
     
-    .measure-meta-item:last-child {
+    .video-container {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .news-image {
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        max-height: 500px;
+        width: auto;
+        object-fit: cover;
+    }
+    
+    .gallery-item {
+        margin-bottom: 20px;
+    }
+    
+    .gallery-item img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+    
+    .gallery-item img:hover {
+        transform: scale(1.02);
+    }
+    
+    .other-news-item {
+        padding: 10px 0;
+        border-bottom: 1px solid #e0e0e0;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .other-news-item:hover {
+        transform: translateX(5px);
+    }
+    
+    .other-news-item:last-child {
         border-bottom: none;
     }
     
-    .meta-icon {
-        width: 40px;
-        height: 40px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 15px;
+    .other-news-title {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 5px;
+        color: #333;
     }
     
-    .meta-icon i {
-        color: white;
-        font-size: 20px;
-    }
-    
-    .btn-download {
-        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-        color: white;
-        border: none;
-        padding: 12px 30px;
-        border-radius: 8px;
-        font-weight: 600;
-        transition: all 0.3s;
-        text-decoration: none;
-        display: inline-block;
-    }
-    
-    .btn-download:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
-        color: white;
+    .other-news-date {
+        font-size: 12px;
+        color: #999;
     }
     
     .back-button {
@@ -79,7 +133,7 @@
     }
     
     .btn-back {
-        background: #667eea;
+        background: rgba(255,255,255,0.2);
         color: white;
         border-radius: 8px;
         padding: 8px 20px;
@@ -89,115 +143,119 @@
     }
     
     .btn-back:hover {
-        background: #764ba2;
+        background: rgba(255,255,255,0.3);
         color: white;
         transform: translateX(-5px);
     }
     
-    .other-measure-card {
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        transition: transform 0.3s;
-        margin-bottom: 15px;
-        cursor: pointer;
-    }
-    
-    .other-measure-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    @media (max-width: 768px) {
+        .news-content {
+            font-size: 16px;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="measure-detail-header">
+<div class="news-detail-header">
     <div class="container">
-        <div class="back-button">
-            <a href="{% url 'support_measures' %}" class="btn-back">
-                ← Ко всем мерам поддержки
-            </a>
-        </div>
-        <h1 class="display-5 fw-bold">{{ measure.title }}</h1>
-        <p class="lead">{{ measure.description|truncatewords:30 }}</p>
+        
+        <h1 class="display-5 fw-bold mt-3">{{ measure.title }}</h1>
     </div>
 </div>
 
 <div class="container mb-5">
     <div class="row">
         <div class="col-lg-8">
-            <div class="measure-content">
-                {{ measure.description|linebreaks|safe }}
+            <div class="news-meta">
+                <i class="bi bi-calendar3"></i> {{ measure.created_at|date:"d.m.Y H:i" }}
             </div>
             
+                        <!-- ИЗОБРАЖЕНИЕ -->
+            {% if measure.image %}
+                <div class="text-center">
+                    <img src="{{ measure.image.url }}" alt="{{ measure.title }}" class="img-fluid news-image">
+                </div>
+            {% endif %}
+            
+            <!-- ТЕКСТ ОПИСАНИЯ -->
+            <div class="news-content">
+
+                                {{ measure.description|linebreaks }}
+            </div>
+            
+            <!-- ДОКУМЕНТ -->
             {% if measure.document %}
                 <div class="mt-4">
-                    <a href="{{ measure.document.url }}" class="btn-download" target="_blank">
-                        <i class="bi bi-download"></i> Скачать документ (PDF)
+                    <a href="{{ measure.document.url }}" class="btn btn-primary" target="_blank">
+                        <i class="bi bi-file-pdf"></i> Скачать документ (PDF)
                     </a>
+                </div>
+            {% endif %}
+            
+            <!-- ФОТОГАЛЕРЕЯ В ТЕКСТЕ -->
+            {% if measure.content_images.all %}
+                <hr>
+                <h5 class="mb-3">Фотогалерея</h5>
+                <div class="row">
+                    {% for img in measure.content_images.all %}
+                        <div class="col-md-6 gallery-item">
+                            <a href="{{ img.image.url }}" target="_blank" rel="noopener"><img src="{{ img.image.url }}" alt="{{ img.caption|default:'Изображение' }}" class="img-fluid rounded shadow-sm"></a>
+                            {% if img.caption %}
+                                <p class="text-muted small mt-2 text-center">{{ img.caption }}</p>
+                            {% endif %}
+                        </div>
+                        {% if forloop.counter|divisibleby:2 and not forloop.last %}
+                            </div><div class="row">
+                        {% endif %}
+                    {% endfor %}
                 </div>
             {% endif %}
         </div>
         
         <div class="col-lg-4">
-            <div class="measure-meta">
-                <h5 class="mb-3">Информация</h5>
-                
-                <div class="measure-meta-item">
-                    <div class="meta-icon">
-                        <i class="bi bi-calendar"></i>
-                    </div>
-                    <div>
-                        <small class="text-muted">Дата добавления</small><br>
-                        <strong>{{ measure.created_at|date:"d.m.Y" }}</strong>
-                    </div>
-                </div>
-                
-                <div class="measure-meta-item">
-                    <div class="meta-icon">
-                        <i class="bi bi-tag"></i>
-                    </div>
-                    <div>
-                        <small class="text-muted">Тип</small><br>
-                        <strong>Мера поддержки</strong>
-                    </div>
-                </div>
-            </div>
-            
             {% if other_measures %}
-                <div class="mt-4">
-                    <h5 class="mb-3">Другие меры поддержки</h5>
+                <div class="sidebar-card">
+                    <div class="sidebar-title">
+                        <i class="bi bi-grid"></i> Другие меры поддержки
+                    </div>
                     {% for other in other_measures %}
-                        <div class="card other-measure-card" onclick="window.location.href='{% url 'support_measure_detail' other.id %}'">
-                            <div class="card-body">
-                                <h6>{{ other.title }}</h6>
-                                <small class="text-muted">
-                                    {{ other.created_at|date:"d.m.Y" }}
-                                </small>
+                        <div class="other-news-item" data-url="{% url 'support_measure_detail' other.id %}">
+                            <div class="other-news-title">
+                                {{ other.title|truncatechars:60 }}
+                            </div>
+                            <div class="other-news-date">
+                                <i class="bi bi-calendar3"></i> {{ other.created_at|date:"d.m.Y" }}
                             </div>
                         </div>
                     {% endfor %}
                 </div>
             {% endif %}
             
-            <div class="mt-4">
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i>
-                    <strong>Нужна консультация?</strong><br>
-                    По вопросам получения мер поддержки обращайтесь к нам по электронной почте или телефону.
+            <div class="sidebar-card">
+                <div class="sidebar-title">
+                    <i class="bi bi-info-circle"></i> Информация
+                </div>
+                <p class="small">
+                    По вопросам сотрудничества и участия в мероприятиях обращайтесь к нам по телефону
+                    или электронной почте.
+                </p>
+                <hr>
+                <div class="small">
+                    <i class="bi bi-envelope"></i> babaev@свой-тыл.рф<br>
+                    <i class="bi bi-telephone"></i> +7 (929) 588-02-97
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<script>
-    // Делаем карточки кликабельными
-    document.querySelectorAll('.other-measure-card').forEach(card => {
-        card.addEventListener('click', function() {
-            const url = this.getAttribute('onclick').match(/'(.*?)'/)[1];
-            window.location.href = url;
+<script nonce="{{ request.csp_nonce }}">
+    document.querySelectorAll('.other-news-item').forEach(item => {
+        item.addEventListener('click', function() {
+            window.location.href = this.dataset.url;
         });
+        item.style.cursor = 'pointer';
     });
 </script>
 {% endblock %}

@@ -6,10 +6,10 @@
 {% block extra_css %}
 <style>
     .login-container {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        min-height: calc(100vh - 200px);
-        padding: 60px 0;
-    }
+            background: #ffffff;
+            min-height: calc(100vh - 200px);
+            padding: 60px 0;
+        }
     
     .login-card {
         border-radius: 20px;
@@ -19,11 +19,10 @@
     }
     
     .card-header-custom {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 30px;
-        text-align: center;
-        color: white;
-    }
+            background: url('{% static "images/header-bg-desktop.jpg" %}') center/cover no-repeat;
+            padding: 30px;
+            text-align: center;
+        }
     
     .card-header-custom h3 {
         margin: 0;

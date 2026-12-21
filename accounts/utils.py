@@ -26,12 +26,9 @@ def send_registration_email(user, member, request):
         
         Ваша заявка на вступление в ассоциацию "Свой Тыл" успешно зарегистрирована.
         
-        Данные заявки:
-        - Организация: {member.company_name}
-        - Email: {member.email}
-        - Статус: На модерации
+        Статус заявки: На модерации
         
-        Мы рассмотрим вашу заявку в ближайшее время и сообщим о решении.
+        Мы рассмотрим вашу заявку в ближайшее время и сообщим о решении на указанный вами email.
         
         С уважением,
         Администрация ассоциации "Свой Тыл"
@@ -40,7 +37,7 @@ def send_registration_email(user, member, request):
         send_mail(
             subject,
             plain_message,
-            settings.DEFAULT_FROM_EMAIL,  # Исправлено: используем настройки
+            settings.DEFAULT_FROM_EMAIL,
             [member.email],
             fail_silently=False,
             html_message=html_message
@@ -56,8 +53,9 @@ def send_admin_notification(member, request):
     """Отправка уведомления админу о новой регистрации"""
     try:
         current_site = get_current_site(request)
-        subject = f'Новая заявка на регистрацию - {member.company_name}'
-        
+
+        subject = f'Новая заявка на регистрацию - {member.director_fullname}'
+
         context = {
             'member': member,
             'domain': current_site.domain,
@@ -67,25 +65,24 @@ def send_admin_notification(member, request):
         html_message = render_to_string('accounts/emails/admin_notification.html', context)
         plain_message = f"""
         Новая заявка на регистрацию!
-        
-        Организация: {member.company_name}
+
+        ФИО: {member.director_fullname}
         Email: {member.email}
-        Телефон: {member.phone}
-        
+
         Для модерации перейдите в админку: {context['admin_url']}
         """
         
         send_mail(
             subject,
             plain_message,
-            settings.DEFAULT_FROM_EMAIL,  # Исправлено: используем настройки
+            settings.DEFAULT_FROM_EMAIL,
             settings.ADMIN_EMAILS,
             fail_silently=False,
             html_message=html_message
         )
-        logger.info(f"Admin notification sent for {member.company_name}")
+
+        logger.info(f"Admin notification sent for {member.director_fullname}")
         return True
     except Exception as e:
         logger.error(f"Failed to send admin notification: {e}")
         return False
-    

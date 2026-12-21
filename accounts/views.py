@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django_ratelimit.decorators import ratelimit
+from django_ratelimit import UNSAFE
 import logging
 from .forms import MemberRegistrationForm
 from .utils import send_registration_email, send_admin_notification
@@ -11,10 +13,11 @@ from django.contrib.auth.models import User
 logger = logging.getLogger(__name__)
 
 
+@ratelimit(key='ip', rate='3/10m', method=UNSAFE, block=True)
 def register(request):
-    """Регистрация нового члена ассоциации"""
+    """Упрощённая регистрация — только ФИО, email и пароль"""
     if request.method == 'POST':
-        form = MemberRegistrationForm(request.POST, request.FILES)
+        form = MemberRegistrationForm(request.POST)
         if form.is_valid():
             # Создаем пользователя
             user = User.objects.create_user(
@@ -22,11 +25,13 @@ def register(request):
                 email=form.cleaned_data['email'],
                 password=form.cleaned_data['password']
             )
-            
-            # Создаем члена ассоциации
+
+            # Создаем члена ассоциации с минимальными данными
             member = form.save(commit=False)
             member.user = user
+            member.company_name = form.cleaned_data['director_fullname']  # Используем ФИО как название
             member.status = 'pending'
+            member.agreement_signed = form.cleaned_data.get('agreement', False)  # Согласие из формы
             member.save()
             
             # Отправляем email уведомления
@@ -49,7 +54,7 @@ def register(request):
                 email_errors.append('администратору')
             
             # Автоматически входим в систему
-            login(request, user)
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
             
             # Очищаем все предыдущие сообщения, чтобы избежать дублей
             storage = messages.get_messages(request)
@@ -78,6 +83,7 @@ def register(request):
 
 
 @login_required
+@ratelimit(key='user', rate='10/1m', method=UNSAFE, block=True)
 def profile(request):
     """Личный кабинет пользователя"""
     try:

@@ -6,10 +6,18 @@
 {% block extra_css %}
 <style>
     .event-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background: #b3d9ff url('{% static "images/header-bg-desktop.jpg" %}') center/cover no-repeat;
+        color: #333;
         padding: 60px 0;
         margin-bottom: 40px;
+    }
+    
+    .event-header h1 {
+        color: #1a1a2e;
+    }
+    
+    .event-header p {
+        color: #444;
     }
     
     .event-info-card {
@@ -20,7 +28,7 @@
     }
     
     .info-item {
-        padding: 15px;
+        padding: 12px 0;
         border-bottom: 1px solid #e0e0e0;
         display: flex;
         align-items: center;
@@ -39,11 +47,58 @@
         align-items: center;
         justify-content: center;
         margin-right: 15px;
+        flex-shrink: 0;
     }
     
     .info-icon i {
         color: white;
         font-size: 20px;
+    }
+    
+    .video-container {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .event-description {
+        font-size: 18px;
+        line-height: 1.8;
+        color: #333;
+    }
+    
+    .event-description p {
+        margin-bottom: 20px;
+    }
+    
+    .gallery-item {
+        margin-bottom: 20px;
+    }
+    
+    .gallery-item img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+    
+    .gallery-item img:hover {
+        transform: scale(1.02);
     }
     
     .btn-register {
@@ -53,6 +108,7 @@
         font-weight: 600;
         border-radius: 10px;
         width: 100%;
+        transition: all 0.3s;
     }
     
     .btn-register:hover {
@@ -67,26 +123,50 @@
         font-weight: 600;
         border-radius: 10px;
         width: 100%;
+        transition: all 0.3s;
     }
     
-    .status-badge {
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(220, 53, 69, 0.3);
+    }
+    
+    .back-button {
+        margin-bottom: 20px;
+    }
+    
+    .btn-back {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border-radius: 8px;
+        padding: 8px 20px;
+        transition: all 0.3s;
+        text-decoration: none;
         display: inline-block;
-        padding: 5px 15px;
-        border-radius: 20px;
-        font-size: 14px;
-        font-weight: 500;
     }
     
-    .status-open { background: #28a745; color: white; }
-    .status-closed { background: #dc3545; color: white; }
-    .status-full { background: #ffc107; color: #333; }
+    .btn-back:hover {
+        background: rgba(255,255,255,0.3);
+        color: white;
+        transform: translateX(-5px);
+    }
+    
+    @media (max-width: 768px) {
+        .event-header {
+            padding: 40px 0;
+        }
+        .event-description {
+            font-size: 16px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="event-header">
     <div class="container">
-        <h1 class="display-5 fw-bold">{{ event.title }}</h1>
+        
+        <h1 class="display-5 fw-bold mt-3">{{ event.title }}</h1>
         <p class="lead">{{ event.short_description }}</p>
     </div>
 </div>
@@ -96,16 +176,32 @@
         <div class="col-lg-8">
             <div class="card event-info-card">
                 <div class="card-body p-4">
-                    <h4>Описание мероприятия</h4>
+                    <!-- ВИДЕО RUTUBE -->
+                    {% if event.get_safe_rutube_iframe %}
+                        <div class="video-container">
+                            {{ event.get_safe_rutube_iframe|safe }}
+                        </div>
+                    {% endif %}
+                    
                     <div class="event-description">
-                        {{ event.description|safe }}
+                        {{ event.description|linebreaks }}
                     </div>
                     
-                    {% if event.youtube_link %}
+                    {% if event.content_images %}
                         <hr>
-                        <h5>Онлайн-трансляция</h5>
-                        <div class="ratio ratio-16x9">
-                            <iframe src="{{ event.youtube_link }}" frameborder="0" allowfullscreen></iframe>
+                        <h5 class="mb-3">Фотогалерея мероприятия</h5>
+                        <div class="row">
+                            {% for img in event.content_images %}
+                                <div class="col-md-6 gallery-item">
+                                    <a href="{{ img.image.url }}" target="_blank" rel="noopener"><img src="{{ img.image.url }}" alt="{{ img.caption|default:'Фото мероприятия' }}" class="img-fluid rounded shadow-sm"></a>
+                                    {% if img.caption %}
+                                        <p class="text-muted small mt-2 text-center">{{ img.caption }}</p>
+                                    {% endif %}
+                                </div>
+                                {% if forloop.counter|divisibleby:2 and not forloop.last %}
+                                    </div><div class="row">
+                                {% endif %}
+                            {% endfor %}
                         </div>
                     {% endif %}
                 </div>
@@ -122,7 +218,7 @@
                             <i class="bi bi-calendar"></i>
                         </div>
                         <div>
-                            <small class="text-muted">Дата и время</small><br>
+                            <small class="text-muted">Дата и время начала</small><br>
                             <strong>{{ event.start_date|date:"d.m.Y H:i" }}</strong>
                         </div>
                     </div>
@@ -132,10 +228,22 @@
                             <i class="bi bi-clock"></i>
                         </div>
                         <div>
-                            <small class="text-muted">Окончание</small><br>
+                            <small class="text-muted">Дата и время окончания</small><br>
                             <strong>{{ event.end_date|date:"d.m.Y H:i" }}</strong>
                         </div>
                     </div>
+                    
+                    {% if event.registration_deadline %}
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="bi bi-calendar-x"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted">Крайний срок регистрации</small><br>
+                                <strong>{{ event.registration_deadline|date:"d.m.Y H:i" }}</strong>
+                            </div>
+                        </div>
+                    {% endif %}
                     
                     <div class="info-item">
                         <div class="info-icon">
@@ -158,47 +266,19 @@
                             <div>
                                 <small class="text-muted">Участники</small><br>
                                 <strong>{{ event.current_participants }} / {{ event.max_participants }}</strong>
+                                {% if event.places_left != None %}
+                                    <br><small class="text-muted">Свободно мест: {{ event.places_left }}</small>
+                                {% endif %}
                             </div>
                         </div>
                     {% endif %}
                     
                     <hr>
                     
-                    {% if user.is_authenticated %}
-                        {% if event.is_registration_open %}
-                            {% if is_registered %}
-                                <form method="post" action="{% url 'event_cancel' event.id %}" class="mb-2">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-cancel text-white w-100">
-                                        <i class="bi bi-x-circle"></i> Отменить регистрацию
-                                    </button>
-                                </form>
-                            {% else %}
-                                <form method="post" action="{% url 'event_register' event.id %}" class="mb-2">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-register text-white w-100">
-                                        <i class="bi bi-check-circle"></i> Зарегистрироваться
-                                    </button>
-                                </form>
-                            {% endif %}
-                        {% else %}
-                            <div class="alert alert-warning text-center mb-0">
-                                <i class="bi bi-calendar-x"></i><br>
-                                <strong>Регистрация закрыта</strong>
-                                {% if places_left == 0 %}
-                                    <br><small>Свободных мест нет</small>
-                                {% elif event.registration_deadline %}
-                                    <br><small>Срок регистрации истек</small>
-                                {% endif %}
-                            </div>
-                        {% endif %}
-                    {% else %}
-                        <div class="alert alert-info text-center mb-0">
-                            <i class="bi bi-person-circle"></i><br>
-                            <strong>Для регистрации войдите в систему</strong><br>
-                            <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-primary mt-2">Войти</a>
-                        </div>
-                    {% endif %}
+                    <div class="alert alert-info text-center mb-0">
+                        <i class="bi bi-info-circle"></i><br>
+                        <strong>Регистрация на мероприятия временно не открыта</strong>
+                    </div>
                 </div>
             </div>
         </div>

@@ -6,10 +6,18 @@
 {% block extra_css %}
 <style>
     .about-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background: url('{% static "images/header-bg-desktop.jpg" %}') center/cover no-repeat;
+        color: #333;
         padding: 60px 0;
         margin-bottom: 40px;
+    }
+    
+    .about-header h1 {
+        color: #1a1a2e;
+    }
+    
+    .about-header p {
+        color: #444;
     }
     
     .mission-card {
@@ -36,6 +44,37 @@
         color: #667eea;
         font-size: 24px;
     }
+    
+    .sidebar-menu {
+        position: sticky;
+        top: 20px;
+    }
+    
+    .sidebar-menu .nav-link-custom {
+        color: #333;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+    
+    .sidebar-menu .nav-link-custom:hover {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+    
+    .sidebar-menu .nav-link-custom.active {
+        background: rgba(102, 126, 234, 0.15);
+        color: #667eea;
+        font-weight: 500;
+    }
+    
+    .sidebar-menu .nav-link-custom i {
+        margin-right: 10px;
+        font-size: 18px;
+    }
 </style>
 {% endblock %}
 
@@ -49,7 +88,33 @@
 
 <div class="container mb-5">
     <div class="row">
-        <div class="col-lg-8 mx-auto">
+        <div class="col-lg-3 mb-4">
+            <!-- Боковое меню -->
+            <div class="card shadow-sm sidebar-menu">
+                <div class="card-body p-3">
+                    <h6 class="fw-bold mb-3">О нас</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <a href="{% url 'about' %}" class="nav-link-custom active">
+                                <i class="bi bi-info-circle"></i> Об ассоциации
+                            </a>
+                        </li>
+                                                <li>
+                            <a href="{% url 'structure' %}" class="nav-link-custom">
+                                <i class="bi bi-people"></i> Структура ассоциации
+                            </a>
+                        </li>
+                    </ul>
+                    <hr>
+                    <div class="text-center mt-3">
+                        <img src="{% static 'images/mtpp.png' %}" alt="МТПП" class="img-fluid" style="max-height: 60px;">
+                        <p class="small text-muted mt-2 mb-0">При поддержке<br>Московской ТПП</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
             <div class="mission-card">
                 <h3><i class="bi bi-flag"></i> Наша миссия</h3>
                 <p class="lead">Создание устойчивой системы поддержки ветеранов через объединение усилий бизнес-сообщества.</p>
@@ -109,16 +174,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <div class="alert alert-primary text-center mt-4">
-                <h5>Хотите стать частью ассоциации?</h5>
-                <p>Присоединяйтесь к сообществу ответственных предпринимателей</p>
-                {% if not user.is_authenticated %}
-                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Подать заявку</a>
-                {% else %}
-                    <a href="{% url 'accounts:profile' %}" class="btn btn-primary btn-lg">Перейти в личный кабинет</a>
-                {% endif %}
             </div>
         </div>
     </div>

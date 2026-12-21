@@ -6,10 +6,18 @@
 {% block extra_css %}
 <style>
     .support-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background: url('{% static "images/header-bg-desktop.jpg" %}') center/cover no-repeat;
+        color: #333;
         padding: 60px 0;
         margin-bottom: 40px;
+    }
+    
+    .support-header h1 {
+        color: #1a1a2e;
+    }
+    
+    .support-header p {
+        color: #444;
     }
     
     .measure-card {
@@ -17,51 +25,69 @@
         border-radius: 15px;
         box-shadow: 0 5px 20px rgba(0,0,0,0.1);
         margin-bottom: 30px;
-        transition: transform 0.3s, box-shadow 0.3s;
+        transition: transform 0.3s;
         cursor: pointer;
+        overflow: hidden;
     }
     
     .measure-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
     }
     
-    .measure-icon {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    .measure-date {
+        color: #667eea;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    
+    .measure-title {
+        font-size: 24px;
+        font-weight: 600;
         margin-bottom: 15px;
     }
     
-    .measure-icon i {
-        font-size: 30px;
-        color: white;
+    .measure-title a {
+        color: #333;
+        text-decoration: none;
     }
     
-    .measure-description {
-        max-height: 100px;
-        overflow: hidden;
-        transition: max-height 0.3s ease;
-    }
-    
-    .measure-description.expanded {
-        max-height: 1000px;
-    }
-    
-    .read-more-btn {
+    .measure-title a:hover {
         color: #667eea;
-        cursor: pointer;
-        font-size: 14px;
-        margin-top: 10px;
-        display: inline-block;
     }
     
-    .read-more-btn:hover {
+    .measure-excerpt {
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    .read-more {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-block;
+        margin-top: 10px;
+    }
+    
+    .read-more:hover {
         color: #764ba2;
+    }
+    
+    .measure-image-preview {
+        height: 200px;
+        width: 100%;
+        object-fit: cover;
+    }
+    
+        .image-container {
+        position: relative;
+        height: 100%;
+        display: flex;
+    }
+    
+    .image-container img {
+        height: 100%;
+        object-fit: cover;
     }
     
     .btn-download {
@@ -73,12 +99,29 @@
         transition: all 0.3s;
         text-decoration: none;
         display: inline-block;
+        margin-top: 10px;
     }
     
-    .btn-download:hover {
+        .btn-download:hover {
         background: #764ba2;
         color: white;
         transform: translateY(-2px);
+    }
+    
+    .pagination {
+        margin-top: 30px;
+    }
+    
+    .page-link {
+        color: #667eea;
+        border-radius: 8px;
+        margin: 0 3px;
+    }
+    
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
     }
 </style>
 {% endblock %}
@@ -92,30 +135,57 @@
 </div>
 
 <div class="container mb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
             {% for measure in measures %}
-                <div class="card measure-card" onclick="window.location.href='{% url 'support_measure_detail' measure.id %}'">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-start">
-                            <div class="measure-icon flex-shrink-0">
-                                <i class="bi bi-file-text"></i>
-                            </div>
-                            <div class="ms-3 flex-grow-1">
-                                <h4>{{ measure.title }}</h4>
-                                <div class="measure-description">
-                                    <p class="text-muted">{{ measure.description|linebreaks|truncatewords:50 }}</p>
+                <div class="card measure-card" data-url="{% url 'support_measure_detail' measure.id %}">
+                    <div class="row g-0">
+                        {% if measure.image %}
+                            <div class="col-md-4">
+                                <div class="image-container">
+                                    <img src="{{ measure.image.url }}" alt="{{ measure.title }}" class="measure-image-preview">
                                 </div>
-                                <div class="text-muted small mb-3">
-                                    <i class="bi bi-calendar3"></i> Добавлено: {{ measure.created_at|date:"d.m.Y" }}
-                                </div>
-                                {% if measure.document %}
-                                    <a href="{{ measure.document.url }}" class="btn-download" target="_blank" onclick="event.stopPropagation()">
-                                        <i class="bi bi-download"></i> Скачать документ
-                                    </a>
-                                {% endif %}
                             </div>
-                        </div>
+                            <div class="col-md-8">
+                                <div class="card-body p-4">
+                                    <div class="measure-date">
+                                        <i class="bi bi-calendar3"></i> {{ measure.created_at|date:"d.m.Y" }}
+                                    </div>
+                                    <h2 class="measure-title">{{ measure.title }}</h2>
+                                    <div class="measure-excerpt">
+                                        {{ measure.description|truncatewords:40 }}
+                                    </div>
+                                    {% if measure.document %}
+                                        <a href="{{ measure.document.url }}" class="btn-download" target="_blank" rel="noopener">
+                                            <i class="bi bi-download"></i> Скачать документ
+                                        </a>
+                                    {% endif %}
+                                    <span class="read-more">
+                                        Подробнее <i class="bi bi-arrow-right"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="col-12">
+                                <div class="card-body p-4">
+                                    <div class="measure-date">
+                                        <i class="bi bi-calendar3"></i> {{ measure.created_at|date:"d.m.Y" }}
+                                    </div>
+                                    <h2 class="measure-title">{{ measure.title }}</h2>
+                                    <div class="measure-excerpt">
+                                        {{ measure.description|truncatewords:40 }}
+                                    </div>
+                                    {% if measure.document %}
+                                        <a href="{{ measure.document.url }}" class="btn-download" target="_blank" rel="noopener">
+                                            <i class="bi bi-download"></i> Скачать документ
+                                        </a>
+                                    {% endif %}
+                                    <span class="read-more">
+                                        Подробнее <i class="bi bi-arrow-right"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}
@@ -123,7 +193,54 @@
                     <i class="bi bi-info-circle"></i> Меры поддержки временно недоступны
                 </div>
             {% endfor %}
-        </div>
+                </div>
     </div>
+
+    <!-- Пагинация -->
+    {% if measures.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if measures.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ measures.previous_page_number }}">
+                            <i class="bi bi-chevron-left"></i> Назад
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in measures.paginator.page_range %}
+                    {% if measures.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if measures.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ measures.next_page_number }}">
+                            Вперед <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
 </div>
+
+<script nonce="{{ request.csp_nonce }}">
+    document.querySelectorAll('.measure-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            if (e.target.closest('.btn-download')) {
+                return;
+            }
+            window.location.href = this.dataset.url;
+        });
+        card.style.cursor = 'pointer';
+    });
+</script>
 {% endblock %}

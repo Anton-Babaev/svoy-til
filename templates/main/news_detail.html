@@ -2,14 +2,27 @@
 {% load static %}
 
 {% block title %}{{ news.title }} - Свой Тыл{% endblock %}
+{% block og %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ news.title }}">
+<meta property="og:description" content="{{ news.content|striptags|truncatechars:200 }}">
+{% if news.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ news.image.url }}">{% endif %}
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{% url 'news_detail' news.id %}">
+<meta property="og:site_name" content="Свой Тыл">
+{% endblock %}
+
 
 {% block extra_css %}
 <style>
     .news-detail-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background: url('{% static "images/header-bg-desktop.jpg" %}') center/cover no-repeat;
+        color: #333;
         padding: 60px 0;
         margin-bottom: 40px;
+    }
+    
+    .news-detail-header h1 {
+        color: #1a1a2e;
     }
     
     .news-content {
@@ -20,6 +33,13 @@
     
     .news-content p {
         margin-bottom: 20px;
+    }
+    
+    .news-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        margin: 20px 0;
     }
     
     .news-meta {
@@ -45,9 +65,60 @@
         border-bottom: 2px solid #667eea;
     }
     
+    .video-container {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .news-image {
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        max-height: 500px;
+        width: auto;
+        object-fit: cover;
+    }
+    
+    .gallery-item {
+        margin-bottom: 20px;
+    }
+    
+    .gallery-item img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+    
+    .gallery-item img:hover {
+        transform: scale(1.02);
+    }
+    
     .other-news-item {
         padding: 10px 0;
         border-bottom: 1px solid #e0e0e0;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .other-news-item:hover {
+        transform: translateX(5px);
     }
     
     .other-news-item:last-child {
@@ -58,16 +129,7 @@
         font-size: 16px;
         font-weight: 500;
         margin-bottom: 5px;
-    }
-    
-    .other-news-title a {
         color: #333;
-        text-decoration: none;
-        transition: color 0.3s;
-    }
-    
-    .other-news-title a:hover {
-        color: #667eea;
     }
     
     .other-news-date {
@@ -80,17 +142,25 @@
     }
     
     .btn-back {
-        background: #667eea;
+        background: rgba(255,255,255,0.2);
         color: white;
         border-radius: 8px;
         padding: 8px 20px;
         transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
     }
     
     .btn-back:hover {
-        background: #764ba2;
+        background: rgba(255,255,255,0.3);
         color: white;
         transform: translateX(-5px);
+    }
+    
+    @media (max-width: 768px) {
+        .news-content {
+            font-size: 16px;
+        }
     }
 </style>
 {% endblock %}
@@ -98,10 +168,8 @@
 {% block content %}
 <div class="news-detail-header">
     <div class="container">
-        <div class="back-button">
-            <a href="{% url 'news_list' %}" class="btn btn-back">Ко всем новостям</a>
-        </div>
-        <h1 class="display-5 fw-bold">{{ news.title }}</h1>
+        
+        <h1 class="display-5 fw-bold mt-3">{{ news.title }}</h1>
     </div>
 </div>
 
@@ -112,9 +180,41 @@
                 <i class="bi bi-calendar3"></i> {{ news.published_at|date:"d.m.Y H:i" }}
             </div>
             
+            <!-- ВИДЕО RUTUBE -->
+            {% if news.get_safe_rutube_iframe %}
+                <div class="video-container">
+                    {{ news.get_safe_rutube_iframe|safe }}
+                </div>
+            <!-- ИЗОБРАЖЕНИЕ -->
+            {% elif news.image %}
+                <div class="text-center">
+                    <img src="{{ news.image.url }}" alt="{{ news.title }}" class="img-fluid news-image">
+                </div>
+            {% endif %}
+            
+            <!-- ТЕКСТ НОВОСТИ -->
             <div class="news-content">
-                {{ news.content|safe|linebreaks }}
+                {{ news.content|linebreaks }}
             </div>
+            
+            <!-- ФОТОГАЛЕРЕЯ В ТЕКСТЕ -->
+            {% if news.content_images.all %}
+                <hr>
+                <h5 class="mb-3">Фотогалерея</h5>
+                <div class="row">
+                    {% for img in news.content_images.all %}
+                        <div class="col-md-6 gallery-item">
+                            <a href="{{ img.image.url }}" target="_blank" rel="noopener"><img src="{{ img.image.url }}" alt="{{ img.caption|default:'Изображение' }}" class="img-fluid rounded shadow-sm"></a>
+                            {% if img.caption %}
+                                <p class="text-muted small mt-2 text-center">{{ img.caption }}</p>
+                            {% endif %}
+                        </div>
+                        {% if forloop.counter|divisibleby:2 and not forloop.last %}
+                            </div><div class="row">
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
         </div>
         
         <div class="col-lg-4">
@@ -124,9 +224,9 @@
                         <i class="bi bi-newspaper"></i> Читайте также
                     </div>
                     {% for other in other_news %}
-                        <div class="other-news-item">
+                        <div class="other-news-item" data-url="{% url 'news_detail' other.id %}">
                             <div class="other-news-title">
-                                <a href="{% url 'news_detail' other.id %}">{{ other.title|truncatechars:60 }}</a>
+                                {{ other.title|truncatechars:60 }}
                             </div>
                             <div class="other-news-date">
                                 <i class="bi bi-calendar3"></i> {{ other.published_at|date:"d.m.Y" }}
@@ -141,16 +241,25 @@
                     <i class="bi bi-info-circle"></i> Информация
                 </div>
                 <p class="small">
-                    По вопросам сотрудничества и участия в мероприятиях обращайтесь к нам по телефону 
+                    По вопросам сотрудничества и участия в мероприятиях обращайтесь к нам по телефону
                     или электронной почте.
                 </p>
                 <hr>
                 <div class="small">
-                    <i class="bi bi-envelope"></i> info@svoy-tyl.ru<br>
-                    <i class="bi bi-telephone"></i> +7 (XXX) XXX-XX-XX
+                    <i class="bi bi-envelope"></i> babaev@свой-тыл.рф<br>
+                    <i class="bi bi-telephone"></i> +7 (929) 588-02-97
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script nonce="{{ request.csp_nonce }}">
+    document.querySelectorAll('.other-news-item').forEach(item => {
+        item.addEventListener('click', function() {
+            window.location.href = this.dataset.url;
+        });
+        item.style.cursor = 'pointer';
+    });
+</script>
 {% endblock %}
