@@ -221,7 +221,7 @@ CONTENT_SECURITY_POLICY = {
         "default-src": ("'none'",),  # По умолчанию ничего не разрешаем
         "style-src": ("'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net'),
         "script-src": ("'self'", 'https://cdn.jsdelivr.net', NONCE),  # inline — только по nonce
-        "font-src": ("'self'", 'https://fonts.gstatic.com'),
+        "font-src": ("'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'),
         "img-src": ("'self'", 'data:', 'https:'),
         "connect-src": ("'self'",),
         "frame-src": ("'self'", 'https://vk.com', 'https://rutube.ru'),
