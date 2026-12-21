@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load markdown_extras %}
 
 {% block title %}{{ project.title }} - Свой Тыл{% endblock %}
 
@@ -98,7 +99,7 @@
                 {% endif %}
                 
                 {% if project.description %}
-                    {{ project.description|linebreaks }}
+                    {{ project.description|markdown }}
                 {% endif %}
             </div>
         </div>

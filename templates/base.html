@@ -346,6 +346,45 @@
             margin-bottom: 25px;
             font-weight: 600;
         }
+
+        /* Таблицы в Markdown-контенте */
+        .news-content table,
+        .project-content table,
+        .event-description table,
+        .team-description table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2em 0;
+        }
+
+        .news-content th,
+        .news-content td,
+        .project-content th,
+        .project-content td,
+        .event-description th,
+        .event-description td,
+        .team-description th,
+        .team-description td {
+            border: 1px solid #d0d0d0;
+            padding: 8px 14px;
+            vertical-align: top;
+        }
+
+        .news-content th,
+        .project-content th,
+        .event-description th,
+        .team-description th {
+            background-color: #f5f6f8;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .news-content tbody tr:nth-child(even),
+        .project-content tbody tr:nth-child(even),
+        .event-description tbody tr:nth-child(even),
+        .team-description tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
     </style>
     
     {% block extra_css %}{% endblock %}

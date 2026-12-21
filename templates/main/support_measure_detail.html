@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load markdown_extras %}
 
 {% block title %}{{ measure.title }} - Свой Тыл{% endblock %}
 
@@ -181,7 +182,7 @@
             <!-- ТЕКСТ ОПИСАНИЯ -->
             <div class="news-content">
 
-                                {{ measure.description|linebreaks }}
+                                {{ measure.description|markdown }}
             </div>
             
             <!-- ДОКУМЕНТ -->

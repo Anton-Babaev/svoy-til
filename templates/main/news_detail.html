@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load markdown_extras %}
 
 {% block title %}{{ news.title }} - Свой Тыл{% endblock %}
 {% block og %}
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{ news.title }}">
-<meta property="og:description" content="{{ news.content|striptags|truncatechars:200 }}">
+<meta property="og:description" content="{{ news.content|markdown|striptags|truncatechars:200 }}">
 {% if news.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ news.image.url }}">{% endif %}
 <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{% url 'news_detail' news.id %}">
 <meta property="og:site_name" content="Свой Тыл">
@@ -194,7 +195,7 @@
             
             <!-- ТЕКСТ НОВОСТИ -->
             <div class="news-content">
-                {{ news.content|linebreaks }}
+                {{ news.content|markdown }}
             </div>
             
             <!-- ФОТОГАЛЕРЕЯ В ТЕКСТЕ -->

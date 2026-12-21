@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load markdown_extras %}
 
 {% block title %}{{ event.title }} - Свой Тыл{% endblock %}
 
@@ -184,7 +185,7 @@
                     {% endif %}
                     
                     <div class="event-description">
-                        {{ event.description|linebreaks }}
+                        {{ event.description|markdown }}
                     </div>
                     
                     {% if event.content_images %}

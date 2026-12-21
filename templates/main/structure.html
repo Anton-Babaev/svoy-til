@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load markdown_extras %}
 
 {% block title %}Структура ассоциации - Свой Тыл{% endblock %}
 
@@ -172,7 +173,7 @@
                                     <div class="team-name">{{ member.full_name }}</div>
                                     <div class="team-position">{{ member.position }}</div>
                                     {% if member.description %}
-                                        <div class="team-description">{{ member.description|linebreaks }}</div>
+                                        <div class="team-description">{{ member.description|markdown }}</div>
                                     {% endif %}
                                     {% if member.website %}
                                         <a href="{{ member.website }}" class="team-website" target="_blank">
@@ -204,7 +205,7 @@
                                     <div class="team-name">{{ member.full_name }}</div>
                                     <div class="team-position">{{ member.position }}</div>
                                     {% if member.description %}
-                                        <div class="team-description">{{ member.description|linebreaks }}</div>
+                                        <div class="team-description">{{ member.description|markdown }}</div>
                                     {% endif %}
                                     {% if member.website %}
                                         <a href="{{ member.website }}" class="team-website" target="_blank">
