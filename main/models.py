@@ -6,6 +6,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelatio
 import re
 import bleach
 from urllib.parse import urlparse
+from .regions import REGION_CHOICES, CATEGORY_CHOICES, get_region_name, get_category_name
 
 
 ALLOWED_IFRAME_ATTRS = {
@@ -99,6 +100,8 @@ class SupportMeasure(models.Model):
     """Меры поддержки"""
     title = models.CharField(max_length=200, verbose_name='Название')
     description = models.TextField(verbose_name='Описание')
+    region = models.CharField(max_length=64, blank=True, choices=REGION_CHOICES, verbose_name='Регион', db_index=True, help_text='Пусто = федеральная мера (действует во всех регионах)')
+    category = models.CharField(max_length=32, blank=True, choices=CATEGORY_CHOICES, verbose_name='Категория', db_index=True)
     image = models.ImageField(
         upload_to='support_images/',
         blank=True,
@@ -126,6 +129,18 @@ class SupportMeasure(models.Model):
     
     def __str__(self):
         return self.title
+
+    @property
+    def is_federal(self):
+        return not self.region
+
+    @property
+    def region_name(self):
+        return get_region_name(self.region)
+
+    @property
+    def category_name(self):
+        return get_category_name(self.category)
 
 
 class Project(models.Model):

@@ -1,10 +1,13 @@
 from django.shortcuts import render, get_object_or_404
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.utils import timezone
 from django.views.decorators.cache import cache_page
 import logging
+from urllib.parse import urlencode
 
 from main.models import News, Project, SupportMeasure, Event, TeamMember
+from main.regions import FEDERAL_DISTRICTS, CATEGORY_CHOICES
 
 logger = logging.getLogger(__name__)
 
@@ -85,12 +88,51 @@ def project_detail(request, project_id):
 
 
 def support_measures_list(request):
-    """Список мер поддержки"""
-    measures_list = SupportMeasure.objects.all().order_by('-created_at').prefetch_related('content_images')
-    paginator = Paginator(measures_list, 6)
+    """Список мер поддержки с поиском и фильтрами"""
+    measures_qs = SupportMeasure.objects.all().prefetch_related('content_images')
+
+    query = request.GET.get('q', '').strip()
+    region = request.GET.get('region', '').strip()
+    category = request.GET.get('category', '').strip()
+
+    if query:
+        measures_qs = measures_qs.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )
+    if category:
+        measures_qs = measures_qs.filter(category=category)
+    if region == 'federal':
+        measures_qs = measures_qs.filter(region='')
+    elif region:
+        measures_qs = measures_qs.filter(Q(region=region) | Q(region=''))
+
+    measures_qs = measures_qs.order_by('-created_at')
+    total = measures_qs.count()
+
+    paginator = Paginator(measures_qs, 12)
     page_number = request.GET.get('page')
     measures = paginator.get_page(page_number)
-    return render(request, 'main/support_measures.html', {'measures': measures})
+
+    filter_params = {}
+    if query:
+        filter_params['q'] = query
+    if region:
+        filter_params['region'] = region
+    if category:
+        filter_params['category'] = category
+    filter_qs = urlencode(filter_params)
+
+    context = {
+        'measures': measures,
+        'federal_districts': FEDERAL_DISTRICTS,
+        'categories': CATEGORY_CHOICES,
+        'query': query,
+        'selected_region': region,
+        'selected_category': category,
+        'total': total,
+        'filter_qs': filter_qs,
+    }
+    return render(request, 'main/support_measures.html', context)
 
 
 def events_list(request):

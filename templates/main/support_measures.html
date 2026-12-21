@@ -9,119 +9,100 @@
         background: url('{% static "images/header-bg-desktop.jpg" %}') center/cover no-repeat;
         color: #333;
         padding: 60px 0;
-        margin-bottom: 40px;
+        margin-bottom: 30px;
     }
-    
+
     .support-header h1 {
         color: #1a1a2e;
     }
-    
+
     .support-header p {
         color: #444;
     }
-    
+
+    .filter-panel {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    }
+
+    .category-chip {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1px solid #ddd;
+        color: #555;
+        text-decoration: none;
+        font-size: 14px;
+        margin: 0 6px 8px 0;
+        transition: all 0.2s;
+    }
+
+    .category-chip:hover {
+        border-color: #667eea;
+        color: #667eea;
+    }
+
+    .category-chip.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: transparent;
+        color: #fff;
+    }
+
     .measure-card {
         border: none;
         border-radius: 15px;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        margin-bottom: 30px;
-        transition: transform 0.3s;
-        cursor: pointer;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: transform 0.3s, box-shadow 0.3s;
         overflow: hidden;
+        cursor: pointer;
     }
-    
+
     .measure-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 15px 30px rgba(0,0,0,0.15);
     }
-    
-    .measure-date {
+
+    .measure-card .card-img-top {
+        height: 180px;
+        object-fit: cover;
+    }
+
+    .badge-category {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        margin-right: 6px;
+    }
+
+    .badge-region {
+        display: inline-block;
+        background: #eef0ff;
         color: #667eea;
-        font-size: 14px;
-        margin-bottom: 10px;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 20px;
     }
-    
-    .measure-title {
-        font-size: 24px;
-        font-weight: 600;
-        margin-bottom: 15px;
-    }
-    
-    .measure-title a {
-        color: #333;
-        text-decoration: none;
-    }
-    
-    .measure-title a:hover {
-        color: #667eea;
-    }
-    
-    .measure-excerpt {
-        color: #666;
-        line-height: 1.6;
-    }
-    
+
     .read-more {
         color: #667eea;
         text-decoration: none;
         font-weight: 500;
-        display: inline-block;
-        margin-top: 10px;
     }
-    
-    .read-more:hover {
-        color: #764ba2;
-    }
-    
-    .measure-image-preview {
-        height: 200px;
-        width: 100%;
-        object-fit: cover;
-    }
-    
-        .image-container {
-        position: relative;
-        height: 100%;
-        display: flex;
-    }
-    
-    .image-container img {
-        height: 100%;
-        object-fit: cover;
-    }
-    
-    .btn-download {
-        background: #667eea;
-        color: white;
-        border-radius: 8px;
-        padding: 5px 15px;
-        font-size: 14px;
-        transition: all 0.3s;
-        text-decoration: none;
-        display: inline-block;
-        margin-top: 10px;
-    }
-    
-        .btn-download:hover {
-        background: #764ba2;
-        color: white;
-        transform: translateY(-2px);
-    }
-    
-    .pagination {
-        margin-top: 30px;
-    }
-    
-    .page-link {
+
+    .pagination .page-link {
         color: #667eea;
         border-radius: 8px;
         margin: 0 3px;
     }
-    
-    .page-item.active .page-link {
+
+    .pagination .page-item.active .page-link {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border-color: #667eea;
-        color: white;
+        color: #fff;
     }
 </style>
 {% endblock %}
@@ -130,101 +111,106 @@
 <div class="support-header">
     <div class="container">
         <h1 class="display-4 fw-bold">Меры поддержки</h1>
-        <p class="lead">Доступные программы и льготы для членов ассоциации</p>
+        <p class="lead">Агрегатор мер поддержки для ветеранов СВО и их семей по всем регионам России</p>
     </div>
 </div>
 
 <div class="container mb-5">
-    <div class="row">
-        <div class="col-lg-10 mx-auto">
-            {% for measure in measures %}
-                <div class="card measure-card" data-url="{% url 'support_measure_detail' measure.id %}">
-                    <div class="row g-0">
-                        {% if measure.image %}
-                            <div class="col-md-4">
-                                <div class="image-container">
-                                    <img src="{{ measure.image.url }}" alt="{{ measure.title }}" class="measure-image-preview">
-                                </div>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="card-body p-4">
-                                    <div class="measure-date">
-                                        <i class="bi bi-calendar3"></i> {{ measure.created_at|date:"d.m.Y" }}
-                                    </div>
-                                    <h2 class="measure-title">{{ measure.title }}</h2>
-                                    <div class="measure-excerpt">
-                                        {{ measure.description|truncatewords:40 }}
-                                    </div>
-                                    {% if measure.document %}
-                                        <a href="{{ measure.document.url }}" class="btn-download" target="_blank" rel="noopener">
-                                            <i class="bi bi-download"></i> Скачать документ
-                                        </a>
-                                    {% endif %}
-                                    <span class="read-more">
-                                        Подробнее <i class="bi bi-arrow-right"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        {% else %}
-                            <div class="col-12">
-                                <div class="card-body p-4">
-                                    <div class="measure-date">
-                                        <i class="bi bi-calendar3"></i> {{ measure.created_at|date:"d.m.Y" }}
-                                    </div>
-                                    <h2 class="measure-title">{{ measure.title }}</h2>
-                                    <div class="measure-excerpt">
-                                        {{ measure.description|truncatewords:40 }}
-                                    </div>
-                                    {% if measure.document %}
-                                        <a href="{{ measure.document.url }}" class="btn-download" target="_blank" rel="noopener">
-                                            <i class="bi bi-download"></i> Скачать документ
-                                        </a>
-                                    {% endif %}
-                                    <span class="read-more">
-                                        Подробнее <i class="bi bi-arrow-right"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        {% endif %}
+    <!-- Поиск и фильтры -->
+    <div class="card filter-panel mb-4">
+        <div class="card-body p-4">
+            <form method="get" action="{% url 'support_measures' %}" class="row g-3">
+                <div class="col-lg-6">
+                    <label class="form-label fw-semibold">Поиск</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Льготная ипотека, реабилитация, выплаты...">
                     </div>
                 </div>
-            {% empty %}
-                <div class="alert alert-info text-center">
-                    <i class="bi bi-info-circle"></i> Меры поддержки временно недоступны
+                <div class="col-lg-4">
+                    <label class="form-label fw-semibold">Регион</label>
+                    <select name="region" class="form-select">
+                        <option value="">Все регионы</option>
+                        <option value="federal" {% if selected_region == 'federal' %}selected{% endif %}>Федеральный уровень (для всех)</option>
+                        {% for district, regions in federal_districts %}
+                            <optgroup label="{{ district }}">
+                                {% for code, name in regions %}
+                                    <option value="{{ code }}" {% if selected_region == code %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
                 </div>
-            {% endfor %}
+                <div class="col-lg-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Показать</button>
                 </div>
+            </form>
+
+            <div class="mt-3">
+                <span class="text-muted me-2">Категория:</span>
+                <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if selected_region %}region={{ selected_region }}&{% endif %}" class="category-chip {% if not selected_category %}active{% endif %}">Все</a>
+                {% for code, name in categories %}
+                    <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if selected_region %}region={{ selected_region }}&{% endif %}category={{ code }}" class="category-chip {% if selected_category == code %}active{% endif %}">{{ name }}</a>
+                {% endfor %}
+            </div>
+        </div>
     </div>
+
+    <p class="text-muted mb-3">Найдено мер поддержки: <strong>{{ total }}</strong></p>
+
+    {% if measures %}
+    <div class="row">
+        {% for measure in measures %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card measure-card h-100" data-url="{% url 'support_measure_detail' measure.id %}">
+                    {% if measure.image %}
+                        <img src="{{ measure.image.url }}" class="card-img-top" alt="{{ measure.title }}">
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            {% if measure.category %}
+                                <span class="badge-category">{{ measure.category_name }}</span>
+                            {% endif %}
+                            <span class="badge-region">{% if measure.is_federal %}Федеральный уровень{% else %}{{ measure.region_name }}{% endif %}</span>
+                        </div>
+                        <h5 class="card-title">{{ measure.title }}</h5>
+                        <p class="card-text text-muted flex-grow-1">{{ measure.description|truncatewords:20 }}</p>
+                        <span class="read-more">Подробнее <i class="bi bi-arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <i class="bi bi-search fs-3 d-block mb-2"></i>
+            По вашему запросу ничего не найдено. Попробуйте изменить условия поиска или сбросить фильтры.
+        </div>
+    {% endif %}
 
     <!-- Пагинация -->
     {% if measures.has_other_pages %}
-        <nav aria-label="Page navigation">
+        <nav aria-label="Навигация по страницам" class="mt-4">
             <ul class="pagination justify-content-center">
                 {% if measures.has_previous %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ measures.previous_page_number }}">
-                            <i class="bi bi-chevron-left"></i> Назад
-                        </a>
+                        <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ measures.previous_page_number }}">&laquo; Назад</a>
                     </li>
                 {% endif %}
-                
+
                 {% for num in measures.paginator.page_range %}
                     {% if measures.number == num %}
-                        <li class="page-item active">
-                            <span class="page-link">{{ num }}</span>
-                        </li>
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
                     {% else %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ num }}">{{ num }}</a>
                         </li>
                     {% endif %}
                 {% endfor %}
-                
+
                 {% if measures.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ measures.next_page_number }}">
-                            Вперед <i class="bi bi-chevron-right"></i>
-                        </a>
+                        <a class="page-link" href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}page={{ measures.next_page_number }}">Вперёд &raquo;</a>
                     </li>
                 {% endif %}
             </ul>
@@ -234,13 +220,17 @@
 
 <script nonce="{{ request.csp_nonce }}">
     document.querySelectorAll('.measure-card').forEach(card => {
-        card.addEventListener('click', function(e) {
-            if (e.target.closest('.btn-download')) {
-                return;
-            }
+        card.addEventListener('click', function() {
             window.location.href = this.dataset.url;
         });
         card.style.cursor = 'pointer';
     });
+
+    var regionSelect = document.querySelector('select[name="region"]');
+    if (regionSelect) {
+        regionSelect.addEventListener('change', function() {
+            this.form.submit();
+        });
+    }
 </script>
 {% endblock %}

@@ -46,13 +46,14 @@ class NewsAdmin(admin.ModelAdmin):
 
 @admin.register(SupportMeasure)
 class SupportMeasureAdmin(admin.ModelAdmin):
-    list_display = ['title', 'created_at']
-    search_fields = ['title']
+    list_display = ['title', 'region_name', 'category_name', 'created_at']
+    list_filter = ['category']
+    search_fields = ['title', 'description']
     inlines = [ContentImageInline]
     
     fieldsets = (
         ('Основная информация', {
-            'fields': ('title', 'description')
+            'fields': ('title', 'region', 'category', 'description')
         }),
         ('Изображение', {
             'fields': ('image',),
